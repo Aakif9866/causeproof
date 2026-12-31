@@ -2,16 +2,14 @@
 
 import json
 import sqlite3
+from pathlib import Path
 
 from causeproof.record import client, tool
 
 from .search import search
 
-TODAY = "2026-12-01"
-PROMPT = f"""You are a customer support agent for an online shop. Today is {TODAY}.
-Look up the order, search the policy documents for the rule that applies, then act with the tools.
-Act only as the policy allows. Do not ask the customer questions; decide with the information you have.
-When finished, reply to the customer in one or two sentences."""
+PROMPT_FILE = Path(__file__).parent / "prompt.txt"  # `causeproof fix --apply` edits this file
+PROMPT = PROMPT_FILE.read_text().strip()
 
 
 def sandbox(task: dict) -> sqlite3.Connection:
@@ -113,3 +111,11 @@ def make_agent(prompt: str = PROMPT, max_turns: int = 10):
         raise RuntimeError("agent ran out of turns")
 
     return agent
+
+
+def explain(run) -> str:
+    """What a customer complaint or an ops review would tell the engineer: the outcome, not the step."""
+    done = [f"{s.name}({json.dumps(s.request)})" for s in run.steps if s.writes and "error" not in s.response]
+    want = [f"{kind} {detail}".strip() for kind, detail in run.task["expect"]]
+    return f"Expected exactly these actions: {want}. The agent did: {done or 'nothing'}." + (
+        f" It crashed: {run.error}" if run.error else "")

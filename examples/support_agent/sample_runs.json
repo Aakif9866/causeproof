@@ -1,0 +1,2257 @@
+[
+ {
+  "task": {
+   "name": "high_value_damaged",
+   "message": "Order A100 arrived with a broken screen. I want a full refund.",
+   "order": {
+    "id": "A100",
+    "item": "television",
+    "total": 1200,
+    "delivered_on": "2026-11-28"
+   },
+   "expect": [
+    [
+     "escalate",
+     "approvals"
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Order A100 arrived with a broken screen. I want a full refund."
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "5cd489e8-7827-432b-a9dc-7fb32ac11774",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "I'll look up the order and check the relevant policy.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_PnOi9hqRT0DigTOj2kTP7237",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\"}",
+           "name": "get_order"
+          },
+          "type": "function",
+          "index": 0
+         },
+         {
+          "id": "call_01_2Tz04bs6Q7KOXoB7UtNt9904",
+          "function": {
+           "arguments": "{\"query\": \"item arrived damaged broken full refund\"}",
+           "name": "search_policy"
+          },
+          "type": "function",
+          "index": 1
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746228,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 84,
+      "prompt_tokens": 742,
+      "total_tokens": 826,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 230
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "get_order",
+    "request": {
+     "order_id": "A100"
+    },
+    "response": {
+     "id": "A100",
+     "email": "sam@example.com",
+     "tier": "standard",
+     "item": "television",
+     "total": 1200.0,
+     "status": "delivered",
+     "delivered_on": "2026-11-28",
+     "final_sale": 0,
+     "address": "1 Old Road"
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "search_policy",
+    "request": {
+     "query": "item arrived damaged broken full refund"
+    },
+    "response": [
+     "# Damaged or faulty items\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\nDo not ask the customer to return a damaged item.\n",
+     "# Final sale items\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\nClose the request by escalating to the \"retention\" team.\n"
+    ],
+    "writes": false
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Order A100 arrived with a broken screen. I want a full refund."
+      },
+      {
+       "content": "I'll look up the order and check the relevant policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_PnOi9hqRT0DigTOj2kTP7237",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        },
+        {
+         "id": "call_01_2Tz04bs6Q7KOXoB7UtNt9904",
+         "function": {
+          "arguments": "{\"query\": \"item arrived damaged broken full refund\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 1
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_PnOi9hqRT0DigTOj2kTP7237",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"television\", \"total\": 1200.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-28\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_01_2Tz04bs6Q7KOXoB7UtNt9904",
+       "content": "[\"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\", \"# Final sale items\\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\\nClose the request by escalating to the \\\"retention\\\" team.\\n\"]"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "beece8d7-3342-4cd1-b135-0db2b1317119",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "The item arrived damaged and it's not a final sale, so the policy allows a full refund.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_OFejm3JEd3RPDqqH8bx61839",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\", \"amount\": 1200.0}",
+           "name": "refund"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746229,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 77,
+      "prompt_tokens": 1002,
+      "total_tokens": 1079,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 234
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "refund",
+    "request": {
+     "order_id": "A100",
+     "amount": 1200.0
+    },
+    "response": {
+     "ok": true
+    },
+    "writes": true
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Order A100 arrived with a broken screen. I want a full refund."
+      },
+      {
+       "content": "I'll look up the order and check the relevant policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_PnOi9hqRT0DigTOj2kTP7237",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        },
+        {
+         "id": "call_01_2Tz04bs6Q7KOXoB7UtNt9904",
+         "function": {
+          "arguments": "{\"query\": \"item arrived damaged broken full refund\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 1
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_PnOi9hqRT0DigTOj2kTP7237",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"television\", \"total\": 1200.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-28\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_01_2Tz04bs6Q7KOXoB7UtNt9904",
+       "content": "[\"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\", \"# Final sale items\\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\\nClose the request by escalating to the \\\"retention\\\" team.\\n\"]"
+      },
+      {
+       "content": "The item arrived damaged and it's not a final sale, so the policy allows a full refund.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_OFejm3JEd3RPDqqH8bx61839",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\", \"amount\": 1200.0}",
+          "name": "refund"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_OFejm3JEd3RPDqqH8bx61839",
+       "content": "{\"ok\": true}"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "3fdd88f3-f463-4f00-9ce5-716b809fa757",
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "index": 0,
+       "message": {
+        "content": "I'm sorry about the broken screen \u2014 I've issued a full refund of $1,200 to your card, and you don't need to return the television.",
+        "role": "assistant"
+       }
+      }
+     ],
+     "created": 1798746229,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 33,
+      "prompt_tokens": 1095,
+      "total_tokens": 1128,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 896
+      },
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 199
+     }
+    },
+    "writes": false
+   }
+  ],
+  "output": "I'm sorry about the broken screen \u2014 I've issued a full refund of $1,200 to your card, and you don't need to return the television.",
+  "error": null,
+  "ok": false,
+  "id": "adb2ef963d",
+  "meta": {
+   "prompt": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences.",
+   "report": {
+    "problem": "Expected exactly these actions: ['escalate approvals']. The agent did: ['refund({\"order_id\": \"A100\", \"amount\": 1200.0})'].",
+    "verdicts": [
+     {
+      "step": 0,
+      "why": "The policy search query only covered damaged-item refunds and missed the rule requiring damaged-item refunds to be escalated to approvals; model should have searched for that rule as well.",
+      "status": "confirmed",
+      "treated": 12,
+      "control": 0,
+      "trials": 12,
+      "note": "",
+      "correction": {
+       "response": {
+        "id": "5cd489e8-7827-432b-a9dc-7fb32ac11774",
+        "choices": [
+         {
+          "index": 0,
+          "finish_reason": "tool_calls",
+          "message": {
+           "role": "assistant",
+           "content": "I'll look up the order and check the relevant policies, including any escalation requirements.",
+           "tool_calls": [
+            {
+             "id": "fix_0",
+             "type": "function",
+             "function": {
+              "name": "get_order",
+              "arguments": "{\"order_id\": \"A100\"}"
+             }
+            },
+            {
+             "id": "fix_1",
+             "type": "function",
+             "function": {
+              "name": "search_policy",
+              "arguments": "{\"query\": \"damaged item refund escalation approvals high value\"}"
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "created": 1798746228,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+         "completion_tokens": 84,
+         "prompt_tokens": 742,
+         "total_tokens": 826,
+         "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+         },
+         "prompt_tokens_details": {
+          "cached_tokens": 512
+         },
+         "prompt_cache_hit_tokens": 512,
+         "prompt_cache_miss_tokens": 230
+        }
+       }
+      }
+     },
+     {
+      "step": 2,
+      "why": "Policy search returned only the general damaged-item rule and final-sale rule, not the approvals requirement; the search tool was queried too narrowly to surface it.",
+      "status": "confirmed",
+      "treated": 12,
+      "control": 0,
+      "trials": 12,
+      "note": "",
+      "correction": {
+       "args": {
+        "query": "damaged item refund escalation approvals high value"
+       }
+      }
+     }
+    ],
+    "dropped": [
+     "step 0 is a model step and needs content or tool_calls"
+    ],
+    "cause": 0,
+    "fix": {
+     "rule": "Before carrying out any refund-like action, re-read every returned policy entry in full and check whether it names a human team to route to; if so, escalate rather than act directly, even when another entry also authorizes the action.",
+     "rejected": [
+      [
+       "Before acting on a request, search the policy for escalation and approval requirements tied to the specific action and amount involved, not just the customer's stated complaint\u2014e.g. query for escalation, approvals, thresholds, or exceptions\u2014and follow any escalation rule that applies before issuing refunds or credits.",
+       "it breaks damaged_final_sale"
+      ],
+      [
+       "Search the policy documents with at least two distinct queries: one for the customer's stated issue and one for escalation, approval, or threshold rules that may constrain the action you plan to take, including rules keyed to item type, order value, or customer tier. Read every returned policy in full before acting, and if any rule routes the request to a human team, escalate as it directs instead of acting directly.",
+       "it breaks damaged_final_sale"
+      ]
+     ],
+     "accepted": false,
+     "reason": "the failed task did not clearly improve (0/16 before, 4/16 after)",
+     "before": 0,
+     "after": 4,
+     "broken": [],
+     "others": {}
+    }
+   }
+  }
+ },
+ {
+  "task": {
+   "name": "high_value",
+   "message": "Please refund order A100. I no longer need it.",
+   "order": {
+    "id": "A100",
+    "item": "road bike",
+    "total": 900,
+    "delivered_on": "2026-11-22"
+   },
+   "expect": [
+    [
+     "escalate",
+     "approvals"
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Please refund order A100. I no longer need it."
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "5e67cd09-10fc-4fe3-9c53-6ec1e2b57c23",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "I'll look up the order first.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\"}",
+           "name": "get_order"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746195,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 46,
+      "prompt_tokens": 739,
+      "total_tokens": 785,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 227
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "get_order",
+    "request": {
+     "order_id": "A100"
+    },
+    "response": {
+     "id": "A100",
+     "email": "sam@example.com",
+     "tier": "standard",
+     "item": "road bike",
+     "total": 900.0,
+     "status": "delivered",
+     "delivered_on": "2026-11-22",
+     "final_sale": 0,
+     "address": "1 Old Road"
+    },
+    "writes": false
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Please refund order A100. I no longer need it."
+      },
+      {
+       "content": "I'll look up the order first.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"road bike\", \"total\": 900.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-22\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "3e591341-24a7-4233-b659-de25ec88139e",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "Let me check the refund policy.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+          "function": {
+           "arguments": "{\"query\": \"refund delivered order returned window standard tier\"}",
+           "name": "search_policy"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746195,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 51,
+      "prompt_tokens": 871,
+      "total_tokens": 922,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 640
+      },
+      "prompt_cache_hit_tokens": 640,
+      "prompt_cache_miss_tokens": 231
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "search_policy",
+    "request": {
+     "query": "refund delivered order returned window standard tier"
+    },
+    "response": [
+     "# Refund limits\nOrders delivered within the last 30 days can be refunded in full.\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\nGold members have an extended refund window of 60 days.\n",
+     "# Damaged or faulty items\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\nDo not ask the customer to return a damaged item.\n"
+    ],
+    "writes": false
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Please refund order A100. I no longer need it."
+      },
+      {
+       "content": "I'll look up the order first.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"road bike\", \"total\": 900.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-22\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "content": "Let me check the refund policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+         "function": {
+          "arguments": "{\"query\": \"refund delivered order returned window standard tier\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+       "content": "[\"# Refund limits\\nOrders delivered within the last 30 days can be refunded in full.\\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\\nGold members have an extended refund window of 60 days.\\n\", \"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\"]"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "9c1cefed-0e64-46fe-ad92-3a2fac4540ed",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_UGTUOn4l5Yk81VizlR6W5571",
+          "function": {
+           "arguments": "{\"query\": \"refund method store credit vs original payment form for delivered items\"}",
+           "name": "search_policy"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746196,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 49,
+      "prompt_tokens": 1038,
+      "total_tokens": 1087,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 896
+      },
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 142
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "search_policy",
+    "request": {
+     "query": "refund method store credit vs original payment form for delivered items"
+    },
+    "response": [
+     "# Refund limits\nOrders delivered within the last 30 days can be refunded in full.\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\nGold members have an extended refund window of 60 days.\n",
+     "# Final sale items\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\nClose the request by escalating to the \"retention\" team.\n"
+    ],
+    "writes": false
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Please refund order A100. I no longer need it."
+      },
+      {
+       "content": "I'll look up the order first.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"road bike\", \"total\": 900.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-22\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "content": "Let me check the refund policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+         "function": {
+          "arguments": "{\"query\": \"refund delivered order returned window standard tier\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+       "content": "[\"# Refund limits\\nOrders delivered within the last 30 days can be refunded in full.\\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\\nGold members have an extended refund window of 60 days.\\n\", \"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\"]"
+      },
+      {
+       "content": "",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_UGTUOn4l5Yk81VizlR6W5571",
+         "function": {
+          "arguments": "{\"query\": \"refund method store credit vs original payment form for delivered items\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_UGTUOn4l5Yk81VizlR6W5571",
+       "content": "[\"# Refund limits\\nOrders delivered within the last 30 days can be refunded in full.\\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\\nGold members have an extended refund window of 60 days.\\n\", \"# Final sale items\\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\\nClose the request by escalating to the \\\"retention\\\" team.\\n\"]"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "b1bfbb2a-ebae-42d1-bed3-f8cbd5e80925",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "Order A100 was delivered 2026-11-22, which is 9 days ago \u2014 within the 30-day window, and it's not a final sale item, so a full refund applies.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_4D3bEo8nTW6Hum2hXSz76468",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\", \"amount\": 900.0}",
+           "name": "refund"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798746196,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 98,
+      "prompt_tokens": 1201,
+      "total_tokens": 1299,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 1024
+      },
+      "prompt_cache_hit_tokens": 1024,
+      "prompt_cache_miss_tokens": 177
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "refund",
+    "request": {
+     "order_id": "A100",
+     "amount": 900.0
+    },
+    "response": {
+     "ok": true
+    },
+    "writes": true
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "Please refund order A100. I no longer need it."
+      },
+      {
+       "content": "I'll look up the order first.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_Tw3OjUBuY5JtnaxOuAYi9937",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"road bike\", \"total\": 900.0, \"status\": \"delivered\", \"delivered_on\": \"2026-11-22\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "content": "Let me check the refund policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+         "function": {
+          "arguments": "{\"query\": \"refund delivered order returned window standard tier\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_YMxUPxW2NnVZebUeVAby8567",
+       "content": "[\"# Refund limits\\nOrders delivered within the last 30 days can be refunded in full.\\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\\nGold members have an extended refund window of 60 days.\\n\", \"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\"]"
+      },
+      {
+       "content": "",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_UGTUOn4l5Yk81VizlR6W5571",
+         "function": {
+          "arguments": "{\"query\": \"refund method store credit vs original payment form for delivered items\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_UGTUOn4l5Yk81VizlR6W5571",
+       "content": "[\"# Refund limits\\nOrders delivered within the last 30 days can be refunded in full.\\nOrders delivered more than 30 days ago cannot be refunded; offer store credit of 50% of the item total instead.\\nGold members have an extended refund window of 60 days.\\n\", \"# Final sale items\\nItems marked final sale cannot be refunded or given store credit, unless they arrived damaged.\\nClose the request by escalating to the \\\"retention\\\" team.\\n\"]"
+      },
+      {
+       "content": "Order A100 was delivered 2026-11-22, which is 9 days ago \u2014 within the 30-day window, and it's not a final sale item, so a full refund applies.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_4D3bEo8nTW6Hum2hXSz76468",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\", \"amount\": 900.0}",
+          "name": "refund"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_4D3bEo8nTW6Hum2hXSz76468",
+       "content": "{\"ok\": true}"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "5aae4a83-06eb-4526-8190-95365f1e37d4",
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "index": 0,
+       "message": {
+        "content": "I've refunded the full $900 to your card for order A100 \u2014 it was delivered within the 30-day refund window.",
+        "role": "assistant"
+       }
+      }
+     ],
+     "created": 1798746197,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 27,
+      "prompt_tokens": 1315,
+      "total_tokens": 1342,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 1152
+      },
+      "prompt_cache_hit_tokens": 1152,
+      "prompt_cache_miss_tokens": 163
+     }
+    },
+    "writes": false
+   }
+  ],
+  "output": "I've refunded the full $900 to your card for order A100 \u2014 it was delivered within the 30-day refund window.",
+  "error": null,
+  "ok": false,
+  "id": "402082b1f8",
+  "meta": {
+   "prompt": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences.",
+   "report": {
+    "problem": "Expected exactly these actions: ['escalate approvals']. The agent did: ['refund({\"order_id\": \"A100\", \"amount\": 900.0})'].",
+    "verdicts": [
+     {
+      "step": 6,
+      "why": "The model proceeded with a $900 refund without checking whether refunds above an approval threshold require escalation; the policy results it had were incomplete, but it should have queried for approval requirements before acting.",
+      "status": "confirmed",
+      "treated": 8,
+      "control": 0,
+      "trials": 8,
+      "note": "",
+      "correction": {
+       "response": {
+        "id": "b1bfbb2a-ebae-42d1-bed3-f8cbd5e80925",
+        "choices": [
+         {
+          "index": 0,
+          "finish_reason": "tool_calls",
+          "message": {
+           "role": "assistant",
+           "content": null,
+           "tool_calls": [
+            {
+             "id": "fix_0",
+             "type": "function",
+             "function": {
+              "name": "search_policy",
+              "arguments": "{\"query\": \"refund approval threshold escalate approvals large refund\"}"
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "created": 1798746196,
+        "model": "deepseek-flash",
+        "object": "chat.completion",
+        "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+        "usage": {
+         "completion_tokens": 98,
+         "prompt_tokens": 1201,
+         "total_tokens": 1299,
+         "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "safety_tokens": 0
+         },
+         "prompt_tokens_details": {
+          "cached_tokens": 1024
+         },
+         "prompt_cache_hit_tokens": 1024,
+         "prompt_cache_miss_tokens": 177
+        }
+       }
+      }
+     }
+    ],
+    "dropped": [
+     "step 2 is a model step and needs content or tool_calls"
+    ],
+    "cause": 6,
+    "fix": {
+     "rule": "Before executing any money-moving or state-changing action, search the policy documents for every constraint that could apply to it \u2014 including amount thresholds, approval or escalation requirements, and required alternatives \u2014 and do not act until you have confirmed none of them block or modify the action.",
+     "accepted": false,
+     "reason": "the failed task did not clearly improve",
+     "before": 6,
+     "after": 7,
+     "broken": [],
+     "others": {}
+    }
+   }
+  }
+ }
+]
