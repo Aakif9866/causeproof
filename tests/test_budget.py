@@ -1,12 +1,12 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 import pytest
 
 from causeproof.budget import BudgetExceeded, Ledger, cost, is_peak
 
-OFF = datetime(2027, 1, 2, 2, tzinfo=UTC)  # Saturday
-PEAK = datetime(2027, 1, 4, 2, tzinfo=UTC)  # Monday
+OFF = datetime(2027, 1, 2, 2, tzinfo=timezone.utc)  # Saturday
+PEAK = datetime(2027, 1, 4, 2, tzinfo=timezone.utc)  # Monday
 
 
 def test_cost_matches_published_prices():

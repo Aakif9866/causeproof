@@ -9,18 +9,64 @@ causeproof treats each guess as an experiment. It rewinds the failed run to the 
 many times in two groups: one with a correction, one unchanged. A step is called the cause only if the
 corrected group clearly does better.
 
-![A diagnosed run: the cause, both groups of replays, and three rejected fixes](docs/viewer.png)
+![A diagnosed run: the cause, both groups of replays, the accepted fix and the rejected ones](docs/viewer.png)
 
-## Try it without an API key
+**[Open the live demo](https://aakif9866.github.io/causeproof/)**: real recorded failures, nothing to install.
 
-Needs [uv](https://docs.astral.sh/uv/).
+## Quick start
+
+Needs Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/Aakif9866/causeproof && cd causeproof
-uv run causeproof serve --demo      # then open http://127.0.0.1:8000
+uv tool install git+https://github.com/Aakif9866/causeproof
+mkdir my-agent && cd my-agent
+causeproof init                                  # writes a small working agent to start from
+echo "CAUSEPROOF_API_KEY=..." > .env             # a DeepSeek key; other providers are below
+causeproof run late_parcel                       # record a run
 ```
 
-Or with Docker: `docker build -t causeproof . && docker run -p 127.0.0.1:8000:8000 causeproof`
+The starter agent passes. Break its prompt to see the tool work:
+
+```bash
+echo "Vouchers are always 10 dollars." >> agent_prompt.txt
+causeproof run late_parcel                       # prints a run id and FAIL
+causeproof diagnose <run id>                     # find and prove the cause
+causeproof fix <run id> --apply                  # or --rule "your own rule"
+causeproof test                                  # exits 1 if a saved case fails again
+causeproof serve                                 # browse runs at http://127.0.0.1:8000
+```
+
+No key? `causeproof serve --demo` shows sample runs. With Docker, from a clone of this repo:
+`docker build -t causeproof . && docker run -p 127.0.0.1:8000:8000 causeproof`
+
+### Use your own agent
+
+Replace the parts of `causeproof_target.py` that `init` wrote. Your agent needs two changes:
+
+```python
+from causeproof.record import client, tool   # client replaces OpenAI(); async_client replaces AsyncOpenAI()
+
+@tool(writes=True)                            # you must say whether a tool changes data
+def refund(order_id: str, amount: float, env) -> dict:
+    ...                                       # env is your sandbox
+```
+
+A larger example, with a policy search, is in [`examples/support_agent`](examples/support_agent).
+
+### Settings
+
+Set these in `.env` or the environment. Any server with an OpenAI-compatible chat API should work.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CAUSEPROOF_API_KEY` | none | `DEEPSEEK_API_KEY` also works |
+| `CAUSEPROOF_BASE_URL` | `https://api.deepseek.com` | for example `http://localhost:11434/v1` for Ollama |
+| `CAUSEPROOF_MODEL` | `deepseek-flash` | |
+| `CAUSEPROOF_PRICES` | known for the default model | USD per 1M tokens: `"cached input,input,output"`. Use `"0,0,0"` for a local model |
+| `CAUSEPROOF_LIMIT_USD` | `0.80` | total spend allowed in this folder, then it stops |
+
+Recorded runs stay on your machine in `.causeproof/`. They contain full prompts and tool results, so do not
+publish `causeproof export` of real customer data.
 
 ## How it works
 
@@ -82,8 +128,12 @@ suspects, the verdict matched 40 fresh replays 15 times, against 14 for one retr
 (38% to 56%), and the step is among the three suspects in 76% (68% to 83%). A random guess gets 12%.
 That gap is why causeproof tests several suspects.
 
-**A real fix attempt.** For the run in the screenshot, three LLM-written rules were tried. Two fixed the failing
-task but broke another one, and the third did not help. The gate rejected all three.
+**A real fix.** For the run in the screenshot, three LLM-written rules were tried. Two broke another task and
+the third did not help enough, so the gate rejected all three. A rule written by hand was accepted: the failing task went
+from 0 of 16 to 16 of 16, and `causeproof test` passes with it and fails without it.
+
+On 20 tasks the gate never saw, that rule raised refunds over $500 from 1 of 72 to 20 of 24 passes. The other tasks went
+from 167 of 168 to 53 of 56, so a small side effect is possible.
 
 ### Limits
 
@@ -93,30 +143,8 @@ task but broke another one, and the third did not help. The gate rejected all th
 - The injected-fault run used an earlier version with 8 trials per group and a slightly different diagnosis prompt.
 - The recheck was added after a development case showed the need for it. That task is excluded from the scores.
 - An LLM that never names the real cause leads to "inconclusive", or to a later step that also rescues the run.
-- Streaming, async clients and agents that use their own threads are not supported.
-
-## Use it on your agent
-
-```python
-from causeproof.record import client, tool   # client replaces OpenAI()
-
-@tool(writes=True)                            # you must say whether a tool changes data
-def refund(order_id: str, amount: float, env) -> dict:
-    ...                                       # env is your sandbox during a replay
-```
-
-Then describe the agent in one module: how to build it, its tasks, a sandbox, and a success check.
-[`examples/support_agent/target.py`](examples/support_agent/target.py) is a complete example.
-
-```bash
-echo "DEEPSEEK_API_KEY=..." > .env
-uv run causeproof run high_value_damaged       # record a run
-uv run causeproof diagnose <run id>            # find and prove the cause
-uv run causeproof fix <run id> --apply         # or --rule "your own rule"
-uv run causeproof test                         # exits 1 if a saved case fails
-```
-
-Spending stops at $0.80 in total by default. Set `CAUSEPROOF_LIMIT_USD` to change that.
+- Only DeepSeek has been tested live. Other providers are tested against a local stand-in server.
+- Streaming, async tools and agents that use their own threads are not supported.
 
 ## Related work
 
@@ -129,4 +157,4 @@ causeproof differs in testing each suspected cause with repeated replays against
 
 ## More
 
-[How to learn this codebase](docs/LEARN.md) · [Design decisions](docs/DECISIONS.md) · Tests: `uv run pytest` (offline)
+[How to learn this codebase](docs/LEARN.md) · [Design decisions](docs/DECISIONS.md) · Tests: `uv run pytest` (offline) · [MIT licence](LICENSE)

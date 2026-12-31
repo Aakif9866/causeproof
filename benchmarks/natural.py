@@ -14,7 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from causeproof.diagnose import Suspect, diagnose
-from causeproof.llm import DeepSeek
+from causeproof.llm import Model
 from causeproof.record import execute
 from causeproof.replay import recheck, replay
 from causeproof.verify import add_rechecked, fisher, verify
@@ -40,7 +40,7 @@ def truth(run, step: int, fix: dict | None, llm) -> int:
 
 
 def one_case(run) -> dict:
-    llm = DeepSeek("natural")
+    llm = Model("natural")
     problem = explain(run)
     suspects, dropped = diagnose(run, problem, llm)
     rows = []
@@ -58,7 +58,7 @@ def one_case(run) -> dict:
 
 
 def main():
-    llm, lock = DeepSeek("natural"), threading.Lock()
+    llm, lock = Model("natural"), threading.Lock()
     with ThreadPoolExecutor(12) as pool:
         runs = list(pool.map(lambda t: execute(AGENT, t, llm, sandbox(t), check), HARD_TASKS * RUNS))
     rates = {t["name"]: sum(r.ok for r in runs[i :: len(HARD_TASKS)]) for i, t in enumerate(HARD_TASKS)}

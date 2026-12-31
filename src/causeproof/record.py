@@ -136,17 +136,38 @@ class _Client:
 client = _Client()
 
 
+class _AsyncCompletions:
+    async def create(self, **kw) -> ChatCompletion:
+        # Deliberately blocks: calls made with gather() then keep one order, which replay depends on.
+        return client.chat.completions.create(**kw)
+
+
+class _AsyncClient:
+    """Stands in for `openai.AsyncOpenAI()`. Call the async agent with asyncio.run() inside `agent(task)`."""
+
+    class chat:
+        completions = _AsyncCompletions()
+
+
+async_client = _AsyncClient()
+
+
 def tool(*, writes: bool):
     """`writes` has no default: a tool wrongly treated as read-only could change real data in a replay."""
 
     def wrap(fn):
         TOOLS[fn.__name__] = writes
-        PARAMS[fn.__name__] = inspect.signature(fn).parameters.keys() - {"env"}
-        has_env = "env" in inspect.signature(fn).parameters
+        if inspect.iscoroutinefunction(fn):
+            raise TypeError(f"{fn.__name__}: @tool needs a normal function; wrap the async one with asyncio.run()")
+        sig = inspect.signature(fn)
+        has_env = "env" in sig.parameters
+        sig = sig.replace(parameters=[p for n, p in sig.parameters.items() if n != "env"])
+        PARAMS[fn.__name__] = set(sig.parameters)
 
         @functools.wraps(fn)
-        def call(**args):
+        def call(*pos, **kw):
             s = _session()
+            args = dict(sig.bind(*pos, **kw).arguments)
             extra = {"env": s.env} if has_env else {}
             return s.step("tool", fn.__name__, args, lambda a: fn(**a, **extra), writes, has_env)
 

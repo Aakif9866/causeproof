@@ -46,3 +46,14 @@ excluded from the headline numbers.
 ## 11. A fix gets three attempts, each told why the last one failed
 The first rule proposed for a real failure moved it from 0/16 to 1/16 and was rejected. Trying more rules
 gives more chances to pass by luck, so the significance level is divided by the number of attempts.
+
+## 12. Every model call has a total deadline
+The SDK's timeout restarts whenever a byte arrives. During testing the API held connections open without
+answering, and `diagnose` hung for minutes. A call is now abandoned after 90 seconds and retried.
+
+## 13. An unknown model needs a price before it may be called
+Guessing a price of zero would silently switch off the spend limit.
+
+## 14. The public demo is static files
+A hosted live version would let strangers spend the API key. `causeproof export` writes the viewer and
+sample runs as plain files, so the demo has no server, no key and no cost.

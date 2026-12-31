@@ -75,6 +75,15 @@ def whowhen():
           f"| random step {sum(1 / r['steps'] for r in rows) / n:.0%}")
 
 
+def heldout():
+    before, after = load("natural")[0], json.loads((RESULTS / "heldout.json").read_text())
+    print("ACCEPTED RULE ON HELD-OUT TASKS")
+    over = [t for t in after["passes"] if t in ("h_sofa", "h_laptop", "h_gold_watch", "h_fridge_dented", "h_mirror_old", "h_just_over")]
+    for label, names in (("refunds over $500", over), ("other tasks", [t for t in after["passes"] if t not in over])):
+        print(f"  {label}: before", rate(sum(before["passes"][t] for t in names), before["runs_per_task"] * len(names)),
+              "| after", rate(sum(after["passes"][t] for t in names), after["trials"] * len(names)))
+
+
 if __name__ == "__main__":
-    for section in (faults, natural, glitch, whowhen):
+    for section in (faults, natural, glitch, whowhen, heldout):
         section()

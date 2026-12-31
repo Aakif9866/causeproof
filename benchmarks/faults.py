@@ -15,7 +15,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from causeproof.diagnose import diagnose, model_reply
-from causeproof.llm import DeepSeek
+from causeproof.llm import Model
 from causeproof.record import TOOLS, ReplayError, execute
 from causeproof.replay import recheck, replay
 from causeproof.verify import add_rechecked, verify
@@ -102,7 +102,7 @@ def one_case(kind: str, good) -> dict:
     if not (fault := inject(kind, good)):
         return {**case, "skip": "no single place to inject"}
     step, bad = fault
-    build = DeepSeek("faults.build")
+    build = Model("faults.build")
     failed = replay(AGENT, good, step, build, sandbox, check, bad)
     case |= {"step": step, "steps": len(failed.steps)}
     if failed.ok:
@@ -113,18 +113,18 @@ def one_case(kind: str, good) -> dict:
     if case["fault_passes"] or case["undo_passes"] < 3:
         return {**case, "skip": "label not reliable"}
 
-    suspects, dropped = diagnose(failed, explain(failed), DeepSeek("faults.diagnose"))
+    suspects, dropped = diagnose(failed, explain(failed), Model("faults.diagnose"))
     case |= {"kept": True, "dropped": dropped, "failed_run": asdict(failed), "suspects": [], "seconds": 0}
     start = time.time()
     by_llm = {s.step for s in suspects}
     for s in add_rechecked(failed, suspects, recheck(AGENT, failed, sandbox)):
         try:  # baseline: apply the correction, retry once, believe the result
-            retry = replay(AGENT, failed, s.step, DeepSeek("faults.retry"), sandbox, check, s.correction(failed))
+            retry = replay(AGENT, failed, s.step, Model("faults.retry"), sandbox, check, s.correction(failed))
         except ReplayError as e:
             if "changes nothing" not in str(e):
                 raise
-            retry = replay(AGENT, failed, s.step, DeepSeek("faults.retry"), sandbox, check)
-        v = verify(AGENT, failed, s, DeepSeek("faults.verify"), sandbox, check)
+            retry = replay(AGENT, failed, s.step, Model("faults.retry"), sandbox, check)
+        v = verify(AGENT, failed, s, Model("faults.verify"), sandbox, check)
         case["suspects"].append({"by_llm": s.step in by_llm, "retry_ok": bool(retry.ok), **asdict(v)})
     case["seconds"] = round(time.time() - start, 1)
     return case
@@ -133,7 +133,7 @@ def one_case(kind: str, good) -> dict:
 def main(max_cases: int = 10**6):
     OUT.parent.mkdir(exist_ok=True)
     done = {(c["kind"], c["task"]) for c in map(json.loads, OUT.read_text().splitlines())} if OUT.exists() else set()
-    llm, lock = DeepSeek("faults.build"), threading.Lock()
+    llm, lock = Model("faults.build"), threading.Lock()
 
     def good_run(task):
         for _ in range(8):

@@ -40,7 +40,7 @@ def test_gate():
 def test_command_fails_when_the_fix_is_removed(tmp_path, monkeypatch, capsys):
     prompt = tmp_path / "prompt.txt"
     monkeypatch.setattr("examples.support_agent.target.PROMPT_FILE", prompt)
-    monkeypatch.setattr(cli, "DeepSeek", lambda purpose: model)
+    monkeypatch.setattr(cli, "Model", lambda purpose: model)
     cases = tmp_path / "cases"
 
     def exit_code():

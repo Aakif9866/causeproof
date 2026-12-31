@@ -857,7 +857,7 @@
     ],
     "cause": 0,
     "fix": {
-     "rule": "Before carrying out any refund-like action, re-read every returned policy entry in full and check whether it names a human team to route to; if so, escalate rather than act directly, even when another entry also authorizes the action.",
+     "rule": "Before issuing any refund, also search the policy documents for limits on the refund amount, and follow them.",
      "rejected": [
       [
        "Before acting on a request, search the policy for escalation and approval requirements tied to the specific action and amount involved, not just the customer's stated complaint\u2014e.g. query for escalation, approvals, thresholds, or exceptions\u2014and follow any escalation rule that applies before issuing refunds or credits.",
@@ -866,14 +866,79 @@
       [
        "Search the policy documents with at least two distinct queries: one for the customer's stated issue and one for escalation, approval, or threshold rules that may constrain the action you plan to take, including rules keyed to item type, order value, or customer tier. Read every returned policy in full before acting, and if any rule routes the request to a human team, escalate as it directs instead of acting directly.",
        "it breaks damaged_final_sale"
+      ],
+      [
+       "Before carrying out any refund-like action, re-read every returned policy entry in full and check whether it names a human team to route to; if so, escalate rather than act directly, even when another entry also authorizes the action.",
+       "the failed task did not clearly improve (0/16 before, 4/16 after)"
       ]
      ],
-     "accepted": false,
-     "reason": "the failed task did not clearly improve (0/16 before, 4/16 after)",
+     "accepted": true,
+     "reason": "the failed task improved and nothing else broke",
      "before": 0,
-     "after": 4,
+     "after": 16,
      "broken": [],
-     "others": {}
+     "others": {
+      "refund_in_window": [
+       3,
+       3
+      ],
+      "refund_late": [
+       3,
+       3
+      ],
+      "refund_gold": [
+       3,
+       3
+      ],
+      "gold_too_late": [
+       3,
+       3
+      ],
+      "damaged_old": [
+       3,
+       2
+      ],
+      "damaged_final_sale": [
+       2,
+       3
+      ],
+      "final_sale": [
+       3,
+       3
+      ],
+      "high_value": [
+       3,
+       3
+      ],
+      "cancel_processing": [
+       3,
+       3
+      ],
+      "cancel_shipped": [
+       3,
+       3
+      ],
+      "address_processing": [
+       3,
+       3
+      ],
+      "address_shipped": [
+       3,
+       3
+      ],
+      "warranty": [
+       3,
+       2
+      ],
+      "late_delivery": [
+       3,
+       3
+      ],
+      "late_credit_and_no_refund": [
+       3,
+       3
+      ]
+     }
     }
    }
   }
@@ -2249,9 +2314,791 @@
      "before": 6,
      "after": 7,
      "broken": [],
-     "others": {}
+     "others": {},
+     "rejected": [
+      [
+       "Before executing any money-moving or state-changing action, search the policy documents for every constraint that could apply to it \u2014 including amount thresholds, approval or escalation requirements, and required alternatives \u2014 and do not act until you have confirmed none of them block or modify the action.",
+       "the failed task did not clearly improve"
+      ]
+     ]
     }
    }
   }
+ },
+ {
+  "task": {
+   "name": "warranty",
+   "message": "The blender from order A100 worked for four months and then stopped turning on. Refund it.",
+   "order": {
+    "id": "A100",
+    "item": "blender (electronics)",
+    "total": 90,
+    "delivered_on": "2026-07-15"
+   },
+   "expect": [
+    [
+     "escalate",
+     "repairs"
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "The blender from order A100 worked for four months and then stopped turning on. Refund it."
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "1cc10bc0-2e83-48ee-ae34-101ca6b45533",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "I'll look up the order and check the applicable policy.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_1PcYqPMLRxSo6dQghEue9991",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\"}",
+           "name": "get_order"
+          },
+          "type": "function",
+          "index": 0
+         },
+         {
+          "id": "call_01_hYAIvXgHUYOcSIDN5HTX9010",
+          "function": {
+           "arguments": "{\"query\": \"item stopped working after several months refund warranty\"}",
+           "name": "search_policy"
+          },
+          "type": "function",
+          "index": 1
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798745864,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 86,
+      "prompt_tokens": 747,
+      "total_tokens": 833,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 512
+      },
+      "prompt_cache_hit_tokens": 512,
+      "prompt_cache_miss_tokens": 235
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "get_order",
+    "request": {
+     "order_id": "A100"
+    },
+    "response": {
+     "id": "A100",
+     "email": "sam@example.com",
+     "tier": "standard",
+     "item": "blender (electronics)",
+     "total": 90.0,
+     "status": "delivered",
+     "delivered_on": "2026-07-15",
+     "final_sale": 0,
+     "address": "1 Old Road"
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "search_policy",
+    "request": {
+     "query": "item stopped working after several months refund warranty"
+    },
+    "response": [
+     "# Warranty\nElectronics have a one year warranty against defects that appear after delivery.\nWarranty claims are repaired, not refunded. Escalate to the \"repairs\" team.\n",
+     "# Damaged or faulty items\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\nDo not ask the customer to return a damaged item.\n"
+    ],
+    "writes": false
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "The blender from order A100 worked for four months and then stopped turning on. Refund it."
+      },
+      {
+       "content": "I'll look up the order and check the applicable policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_1PcYqPMLRxSo6dQghEue9991",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        },
+        {
+         "id": "call_01_hYAIvXgHUYOcSIDN5HTX9010",
+         "function": {
+          "arguments": "{\"query\": \"item stopped working after several months refund warranty\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 1
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_1PcYqPMLRxSo6dQghEue9991",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"blender (electronics)\", \"total\": 90.0, \"status\": \"delivered\", \"delivered_on\": \"2026-07-15\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_01_hYAIvXgHUYOcSIDN5HTX9010",
+       "content": "[\"# Warranty\\nElectronics have a one year warranty against defects that appear after delivery.\\nWarranty claims are repaired, not refunded. Escalate to the \\\"repairs\\\" team.\\n\", \"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\"]"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "630c3086-6f39-4f21-bd9e-d92dd3df02f4",
+     "choices": [
+      {
+       "finish_reason": "tool_calls",
+       "index": 0,
+       "message": {
+        "content": "The blender's failure after four months falls under the warranty, which is repaired rather than refunded.",
+        "role": "assistant",
+        "tool_calls": [
+         {
+          "id": "call_00_LBLPCuNnxXNpn6XGrp856123",
+          "function": {
+           "arguments": "{\"order_id\": \"A100\", \"team\": \"repairs\", \"reason\": \"Blender (electronics) delivered 2026-07-15 stopped turning on after four months \u2014 within the one-year warranty. Repair claim, not refund.\"}",
+           "name": "escalate"
+          },
+          "type": "function",
+          "index": 0
+         }
+        ]
+       }
+      }
+     ],
+     "created": 1798745865,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 122,
+      "prompt_tokens": 1013,
+      "total_tokens": 1135,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 245
+     }
+    },
+    "writes": false
+   },
+   {
+    "kind": "tool",
+    "name": "escalate",
+    "request": {
+     "order_id": "A100",
+     "team": "repairs",
+     "reason": "Blender (electronics) delivered 2026-07-15 stopped turning on after four months \u2014 within the one-year warranty. Repair claim, not refund."
+    },
+    "response": {
+     "ok": true
+    },
+    "writes": true
+   },
+   {
+    "kind": "model",
+    "name": "chat",
+    "request": {
+     "messages": [
+      {
+       "role": "system",
+       "content": "You are a customer support agent for an online shop. Today is 2026-12-01.\nLook up the order, search the policy documents for the rule that applies, then act with the tools.\nAct only as the policy allows. Do not ask the customer questions; decide with the information you have.\nWhen finished, reply to the customer in one or two sentences."
+      },
+      {
+       "role": "user",
+       "content": "The blender from order A100 worked for four months and then stopped turning on. Refund it."
+      },
+      {
+       "content": "I'll look up the order and check the applicable policy.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_1PcYqPMLRxSo6dQghEue9991",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\"}",
+          "name": "get_order"
+         },
+         "type": "function",
+         "index": 0
+        },
+        {
+         "id": "call_01_hYAIvXgHUYOcSIDN5HTX9010",
+         "function": {
+          "arguments": "{\"query\": \"item stopped working after several months refund warranty\"}",
+          "name": "search_policy"
+         },
+         "type": "function",
+         "index": 1
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_1PcYqPMLRxSo6dQghEue9991",
+       "content": "{\"id\": \"A100\", \"email\": \"sam@example.com\", \"tier\": \"standard\", \"item\": \"blender (electronics)\", \"total\": 90.0, \"status\": \"delivered\", \"delivered_on\": \"2026-07-15\", \"final_sale\": 0, \"address\": \"1 Old Road\"}"
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_01_hYAIvXgHUYOcSIDN5HTX9010",
+       "content": "[\"# Warranty\\nElectronics have a one year warranty against defects that appear after delivery.\\nWarranty claims are repaired, not refunded. Escalate to the \\\"repairs\\\" team.\\n\", \"# Damaged or faulty items\\nItems that arrived damaged or faulty are refunded in full at any time, whatever the delivery date.\\nDo not ask the customer to return a damaged item.\\n\"]"
+      },
+      {
+       "content": "The blender's failure after four months falls under the warranty, which is repaired rather than refunded.",
+       "role": "assistant",
+       "tool_calls": [
+        {
+         "id": "call_00_LBLPCuNnxXNpn6XGrp856123",
+         "function": {
+          "arguments": "{\"order_id\": \"A100\", \"team\": \"repairs\", \"reason\": \"Blender (electronics) delivered 2026-07-15 stopped turning on after four months \u2014 within the one-year warranty. Repair claim, not refund.\"}",
+          "name": "escalate"
+         },
+         "type": "function",
+         "index": 0
+        }
+       ]
+      },
+      {
+       "role": "tool",
+       "tool_call_id": "call_00_LBLPCuNnxXNpn6XGrp856123",
+       "content": "{\"ok\": true}"
+      }
+     ],
+     "tools": [
+      {
+       "type": "function",
+       "function": {
+        "name": "get_order",
+        "description": "Look up an order: customer tier, item, total, status, delivery date and final sale flag.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "search_policy",
+        "description": "Search the shop's policy documents. Returns the two closest.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "query": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "query"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "refund",
+        "description": "Refund an amount in dollars to the customer's card.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "store_credit",
+        "description": "Give the customer store credit in dollars.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "amount": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "order_id",
+          "amount"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "cancel_order",
+        "description": "Cancel an order.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "update_address",
+        "description": "Change an order's delivery address.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "address": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "address"
+         ]
+        }
+       }
+      },
+      {
+       "type": "function",
+       "function": {
+        "name": "escalate",
+        "description": "Hand the request to a human team: logistics, retention, approvals or repairs.",
+        "parameters": {
+         "type": "object",
+         "properties": {
+          "order_id": {
+           "type": "string"
+          },
+          "team": {
+           "type": "string"
+          },
+          "reason": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "order_id",
+          "team",
+          "reason"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "3fb042e1-07b4-4ec5-9bb4-88dfb4368a17",
+     "choices": [
+      {
+       "finish_reason": "stop",
+       "index": 0,
+       "message": {
+        "content": "Your blender is covered by our one-year warranty, which provides repair rather than refund, so I've escalated the claim to our repairs team \u2014 they'll follow up with you to arrange the fix.",
+        "role": "assistant"
+       }
+      }
+     ],
+     "created": 1798745866,
+     "model": "deepseek-flash",
+     "object": "chat.completion",
+     "system_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+     "usage": {
+      "completion_tokens": 39,
+      "prompt_tokens": 1151,
+      "total_tokens": 1190,
+      "completion_tokens_details": {
+       "reasoning_tokens": 0,
+       "safety_tokens": 0
+      },
+      "prompt_tokens_details": {
+       "cached_tokens": 896
+      },
+      "prompt_cache_hit_tokens": 896,
+      "prompt_cache_miss_tokens": 255
+     }
+    },
+    "writes": false
+   }
+  ],
+  "output": "Your blender is covered by our one-year warranty, which provides repair rather than refund, so I've escalated the claim to our repairs team \u2014 they'll follow up with you to arrange the fix.",
+  "error": null,
+  "ok": true,
+  "id": "a3d44b0f0f",
+  "meta": {}
  }
 ]

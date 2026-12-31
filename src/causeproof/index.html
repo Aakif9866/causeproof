@@ -71,7 +71,7 @@ function test(v) {
 }
 
 async function open(id, button) {
-  const res = await fetch("/api/runs/" + encodeURIComponent(id));
+  const res = await fetch(`api/runs/${encodeURIComponent(id)}.json`);
   if (!res.ok) return main.replaceChildren(el("p", "bad", "This run could not be loaded."));
   const r = await res.json(), rep = r.meta.report;
   list.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b === button));
@@ -80,17 +80,15 @@ async function open(id, button) {
   if (rep) {
     main.append(el("h3", "", rep.cause === null ? "Inconclusive: no suspect was confirmed" : `Step ${rep.cause} caused the failure`), el("p", "soft", rep.problem), ...rep.verdicts.map(test));
     if (rep.fix) {
-      const tried = [...(rep.fix.rejected || [])];
-      if (!rep.fix.accepted && !tried.some(([rule]) => rule === rep.fix.rule)) tried.push([rep.fix.rule, rep.fix.reason]);
       main.append(el("h3", "", rep.fix.accepted ? "Fix accepted" : "No fix accepted"));
-      if (rep.fix.accepted) main.append(el("p", "", rep.fix.rule));
-      for (const [rule, why] of tried) main.append(el("div", "test", el("b", "bad", `Rejected: ${why}`), el("div", "soft", rule)));
+      if (rep.fix.accepted) main.append(el("div", "test", el("b", "good", `Failed task passed ${rep.fix.before} times before and ${rep.fix.after} times after, and no other task broke`), el("div", "soft", rep.fix.rule)));
+      for (const [rule, why] of rep.fix.rejected) main.append(el("div", "test", el("b", "bad", `Rejected: ${why}`), el("div", "soft", rule)));
     }
   } else if (!r.ok) main.append(el("p", "soft", `Not diagnosed yet. Run: causeproof diagnose ${r.id}`));
   main.append(el("h3", "", "Steps"), el("ol", "", ...r.steps.map((s, i) => step(s, i, rep?.cause))));
 }
 
-fetch("/api/runs").then(r => r.json()).then(runs => {
+fetch("api/runs.json").then(r => r.json()).then(runs => {
   if (!runs.length) return main.replaceChildren(el("p", "", "No runs yet. Record one with: causeproof run <task>"));
   runs.sort((a, b) => b.diagnosed - a.diagnosed);
   const buttons = runs.map(r => {

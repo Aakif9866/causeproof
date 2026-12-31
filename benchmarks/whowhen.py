@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, ValidationError
 
-from causeproof.llm import DeepSeek
+from causeproof.llm import Model
 
 OUT = Path(__file__).parent / "results" / "whowhen.jsonl"
 PROMPT = """You debug teams of AI agents. You get a failed conversation as numbered steps.
@@ -34,7 +34,7 @@ class Answer(BaseModel):
 
 def main(repo: str):
     files = sorted((Path(repo) / "Who&When" / "Algorithm-Generated").glob("*.json"))
-    llm = DeepSeek("whowhen")
+    llm = Model("whowhen")
 
     def one(path: Path) -> dict:
         d = json.loads(path.read_text())
