@@ -20,3 +20,29 @@ A write mistaken for a read could change real data during a replay, so the autho
 
 ## 5. Success is checked from the database, not by an LLM
 An LLM judge would add its own errors to every measurement. An agent that only claims it paid a refund fails.
+
+## 6. Each suspect is tested against a control group
+Alternative: apply the correction, retry once, accept a pass. A flaky agent often passes on its own, so
+that credits wrong corrections. The control replays the original step the same number of times.
+
+## 7. Sixteen trials per group, stopping early only when the verdict is already certain
+Stopping as soon as p looks good raises the false positive rate. Here a test stops only if no result of
+the remaining trials could change the verdict, so the error rate is the same as running all of them.
+The first version used 8 trials, which would miss most real improvements from a 50% to a 95% pass rate.
+
+## 8. The earliest confirmed step is the root cause
+Correcting a later step often rescues a run that went wrong earlier, so several steps can be confirmed.
+
+## 9. Corrections cannot invent evidence or skip to the answer
+A tool step can only be corrected by running the real tool again. A model step that was gathering
+information cannot be corrected with an action that changes data. Without these rules almost any early
+step can be "fixed".
+
+## 10. Reads that no longer reproduce are added as suspects
+Added after a development case (`refund_in_window`, corrupted lookup) where the LLM never named the bad
+step. It suits the injected tool faults, so the benchmark is also scored without it, and that task is
+excluded from the headline numbers.
+
+## 11. A fix gets three attempts, each told why the last one failed
+The first rule proposed for a real failure moved it from 0/16 to 1/16 and was rejected. Trying more rules
+gives more chances to pass by luck, so the significance level is divided by the number of attempts.

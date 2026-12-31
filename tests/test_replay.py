@@ -29,7 +29,7 @@ def test_full_replay_is_exact_and_free(failed, tmp_path):
 
 
 def test_correcting_the_bad_step_recovers(failed):
-    fix = reply(refund={"order_id": "A100", "amount": 40})
+    fix = {"response": reply(refund={"order_id": "A100", "amount": 40})}
     new = replay(AGENT, failed, 2, Script(reply("Done")), sandbox, check, correction=fix)
     assert new.ok and new.meta == {"parent": failed.id, "step": 2, "corrected": True}
 
@@ -68,7 +68,7 @@ def test_write_that_ignores_the_sandbox_is_blocked(failed):
 
 def test_result_of_a_write_cannot_be_corrected(failed):
     with pytest.raises(ReplayError, match="result of a write"):
-        replay(AGENT, failed, 3, Script(), sandbox, check, correction={"ok": True})
+        replay(AGENT, failed, 3, Script(), sandbox, check, correction={"response": {"ok": True}})
 
 
 def test_agent_cannot_swallow_a_safety_stop(failed):
@@ -80,3 +80,8 @@ def test_agent_cannot_swallow_a_safety_stop(failed):
 
     with pytest.raises(ReplayError):
         replay(careless, failed, 4, Script(), None, None)
+
+
+def test_correction_that_changes_nothing_is_rejected(failed):
+    with pytest.raises(ReplayError, match="changes nothing"):  # the tool really does return this
+        replay(AGENT, failed, 1, Script(), sandbox, check, correction={"args": {"order_id": "A100"}})

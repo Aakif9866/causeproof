@@ -16,6 +16,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+import openai
 from openai.types.chat import ChatCompletion
 
 from .budget import BudgetExceeded
@@ -56,8 +57,11 @@ class Session:
     complete: Callable[..., dict]
     env: Any = None
     served: list[Step] = field(default_factory=list)  # recorded steps to serve before going live
-    correction: Any = None  # replaces the response of the last served step
+    # Applied at the last served step: {"response": x} replaces what it returned,
+    # {"args": {...}} runs a read tool again for real with these arguments.
+    correction: dict | None = None
     replaying: bool = False
+    changed: list[int] | None = None  # if set, re-run served reads and note those that now differ
     stopped: Exception | None = None  # kept here because agents often swallow exceptions
 
     def step(self, *args, **kw) -> Any:
@@ -68,8 +72,14 @@ class Session:
         except (ReplayError, BudgetExceeded) as e:
             self.stopped = e
             raise
+        except openai.APIError as e:
+            if not self.replaying:
+                raise
+            # An API outage says nothing about the agent, so it must not count as a failed trial.
+            self.stopped = ReplayError(f"model API failed: {type(e).__name__}")
+            raise self.stopped from e
 
-    def _step(self, kind: str, name: str, request: Any, live: Callable[[], Any], writes=False, has_env=True) -> Any:
+    def _step(self, kind: str, name: str, request: Any, live: Callable[[Any], Any], writes=False, has_env=True) -> Any:
         i, request = len(self.run.steps), _json(request)
         response = None
         if i < len(self.served):
@@ -80,16 +90,24 @@ class Session:
             if self.correction is not None and i == len(self.served) - 1:
                 if writes:
                     raise ReplayError(f"step {i}: cannot correct the result of a write; correct the model step before it")
-                response = _json(self.correction)
+                new = self.correction
+                response = _json(live(new["args"]) if "args" in new else new["response"])
+                if response == old.response:
+                    raise ReplayError(f"step {i}: the correction changes nothing")
         if writes and self.replaying and (self.env is None or not has_env):
             raise ReplayError(f"step {i}: {name} changes state and has no sandbox")
         if response is None:
-            response = _json(live())
-        elif writes and _json(live()) != response:  # redo recorded writes so the sandbox state is right
+            response = _json(live(request))
+        elif writes and _json(live(request)) != response:  # redo recorded writes so the sandbox state is right
             raise ReplayError(f"step {i}: {name} gave a different result in the sandbox")
+        elif kind == "tool" and not writes and self.changed is not None and _json(live(request)) != response:
+            self.changed.append(i)
         self.run.steps.append(Step(kind, name, request, response, writes))
         return response
 
+
+TOOLS: dict[str, bool] = {}  # every @tool by name, and whether it writes
+PARAMS: dict[str, set[str]] = {}  # the arguments each one takes
 
 _current: contextvars.ContextVar[Session | None] = contextvars.ContextVar("causeproof", default=None)
 
@@ -105,7 +123,7 @@ class _Completions:
         if kw.get("stream"):
             raise NotImplementedError("streaming is not recorded")
         s = _session()
-        return ChatCompletion.model_validate(s.step("model", "chat", kw, lambda: s.complete(**kw)))
+        return ChatCompletion.model_validate(s.step("model", "chat", kw, lambda _: s.complete(**kw)))
 
 
 class _Client:
@@ -122,13 +140,15 @@ def tool(*, writes: bool):
     """`writes` has no default: a tool wrongly treated as read-only could change real data in a replay."""
 
     def wrap(fn):
+        TOOLS[fn.__name__] = writes
+        PARAMS[fn.__name__] = inspect.signature(fn).parameters.keys() - {"env"}
         has_env = "env" in inspect.signature(fn).parameters
 
         @functools.wraps(fn)
         def call(**args):
             s = _session()
             extra = {"env": s.env} if has_env else {}
-            return s.step("tool", fn.__name__, args, lambda: fn(**args, **extra), writes, has_env)
+            return s.step("tool", fn.__name__, args, lambda a: fn(**a, **extra), writes, has_env)
 
         return call
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>causeproof runs</title>
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#f7f8f8, #14181a); --panel: light-dark(#fff, #1c2225);
+  --ink: light-dark(#1b2326, #e4eaeb); --soft: light-dark(#5a686d, #9aa8ac); --line: light-dark(#d9dfe0, #313a3e);
+  --good: light-dark(#0b6e62, #4cc4b0); --bad: light-dark(#b3361e, #ff8d72); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif;
+  display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+nav { border-right: 1px solid var(--line); padding: 20px 12px; }
+nav h1 { font-size: 17px; margin: 0 8px 14px; }
+nav button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0;
+  border-radius: 6px; padding: 7px 8px; cursor: pointer; }
+nav button:hover, nav button[aria-current=true] { background: light-dark(#e8edee, #273034); }
+:focus-visible { outline: 2px solid var(--good); outline-offset: 1px; }
+nav small, .soft { color: var(--soft); }
+main { padding: 28px 36px; max-width: 980px; min-width: 0; }
+h2 { margin: 0 0 4px; font-size: 24px; } h3 { margin: 32px 0 10px; font-size: 16px; }
+.good { color: var(--good); } .bad { color: var(--bad); } b.good, b.bad { font-weight: 650; }
+ol { list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: 34px 1fr; padding: 10px 0; border-top: 1px solid var(--line); }
+.step > span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.cause { background: light-dark(#fdeee9, #33211c); margin: 0 -12px; padding: 10px 12px; border-radius: 6px; border-color: transparent; }
+pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, monospace; max-height: 220px; overflow: auto; }
+.test { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+.group { display: grid; grid-template-columns: 160px 1fr 64px; align-items: center; gap: 10px; margin-top: 8px; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--bad); }
+.dots i.p { background: var(--good); border-color: var(--good); }
+@media (max-width: 720px) { body { display: block; } nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 220px; overflow: auto; }
+  main { padding: 20px 16px; } .group { grid-template-columns: 1fr auto; } .group .dots { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<nav aria-label="Recorded runs"><h1>causeproof</h1><div id="list"></div></nav>
+<main id="main"><p class="soft">Loading runs…</p></main>
+<script>
+// Trace text comes from models and customers, so it is only ever added as text, never as HTML.
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
+const show = v => typeof v === "string" ? v : JSON.stringify(v, null, 1);
+const main = document.getElementById("main"), list = document.getElementById("list");
+
+function step(s, i, cause) {
+  const body = el("div");
+  if (s.kind === "model") {
+    const m = s.response.choices[0].message;
+    body.append(el("b", "", "Model"));
+    if (m.content) body.append(el("div", "", m.content));
+    for (const c of m.tool_calls || []) body.append(el("pre", "", `calls ${c.function.name}(${c.function.arguments})`));
+  } else {
+    body.append(el("b", "", s.name), el("span", "soft", s.writes ? "  changes data" : "  reads"),
+      el("pre", "", show(s.request)), el("pre", "", "→ " + show(s.response)));
+  }
+  if (i === cause) body.prepend(el("div", "bad", "Root cause"));
+  return el("li", "step" + (i === cause ? " cause" : ""), el("span", "", String(i)), body);
+}
+
+function group(label, passes, n) {
+  const dots = el("div", "dots");
+  dots.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < n; i++) dots.append(el("i", i < passes ? "p" : ""));
+  return el("div", "group", el("span", "", label), dots, el("span", "", `${passes} of ${n}`));
+}
+
+function test(v) {
+  const box = el("div", "test", el("b", v.status === "confirmed" ? "good" : "", `Step ${v.step}: ${v.status}`), el("div", "soft", v.why));
+  if (v.trials) box.append(group("With the correction", v.treated, v.trials), group("Original step kept", v.control, v.trials));
+  if (v.note) box.append(el("div", "", v.note));
+  return box;
+}
+
+async function open(id, button) {
+  const res = await fetch("/api/runs/" + encodeURIComponent(id));
+  if (!res.ok) return main.replaceChildren(el("p", "bad", "This run could not be loaded."));
+  const r = await res.json(), rep = r.meta.report;
+  list.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b === button));
+  main.replaceChildren(el("h2", "", r.task.name), el("p", "", el("b", r.ok ? "good" : "bad", r.ok ? "Passed" : "Failed"), "  ", el("span", "soft", r.id)),
+    el("p", "", r.task.message || ""));
+  if (rep) {
+    main.append(el("h3", "", rep.cause === null ? "Inconclusive: no suspect was confirmed" : `Step ${rep.cause} caused the failure`), el("p", "soft", rep.problem), ...rep.verdicts.map(test));
+    if (rep.fix) main.append(el("h3", "", rep.fix.accepted ? "Fix accepted" : "Fix rejected"), el("p", "", rep.fix.rule),
+      el("p", "soft", `Failed task passed ${rep.fix.before} times before and ${rep.fix.after} times after. Result: ${rep.fix.reason}.`));
+  } else if (!r.ok) main.append(el("p", "soft", `Not diagnosed yet. Run: causeproof diagnose ${r.id}`));
+  main.append(el("h3", "", "Steps"), el("ol", "", ...r.steps.map((s, i) => step(s, i, rep?.cause))));
+}
+
+fetch("/api/runs").then(r => r.json()).then(runs => {
+  if (!runs.length) return main.replaceChildren(el("p", "", "No runs yet. Record one with: causeproof run <task>"));
+  runs.sort((a, b) => b.diagnosed - a.diagnosed);
+  const buttons = runs.map(r => {
+    const b = el("button", "", el("span", r.ok ? "good" : "bad", r.ok ? "Pass  " : "Fail  "), r.task, document.createElement("br"),
+      el("small", "", `${r.id}, ${r.steps} steps${r.diagnosed ? ", diagnosed" : ""}`));
+    b.onclick = () => open(r.id, b);
+    return b;
+  });
+  list.append(...buttons); buttons[0].click();
+}).catch(() => main.replaceChildren(el("p", "bad", "Could not load runs. Is the server still running?")));
+</script>
+</html>
