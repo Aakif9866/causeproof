@@ -1,0 +1,12 @@
+{"kind": "corrupted_result", "task": "refund_gold", "retry_ok": true, "status": "not confirmed", "treated": 9, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "refund_late", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "gold_too_late", "retry_ok": true, "status": "not confirmed", "treated": 11, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "damaged_old", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "damaged_final_sale", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "final_sale", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "wrong_retrieval", "task": "high_value", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "cancel_processing", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "high_value", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "address_processing", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "cancel_shipped", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
+{"kind": "corrupted_result", "task": "address_shipped", "retry_ok": true, "status": "not confirmed", "treated": 12, "control": 12, "trials": 12}
