@@ -14,3 +14,10 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run pytest -q -n auto
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t causeproof .
+      - run: docker run -d -p 8000:8000 causeproof
+      - run: curl --fail --silent --retry 15 --retry-delay 1 --retry-all-errors localhost:8000/api/runs | grep high_value_damaged

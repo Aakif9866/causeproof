@@ -1,0 +1,7 @@
+.env
+.git
+.venv
+.causeproof
+**/__pycache__
+benchmarks
+tests

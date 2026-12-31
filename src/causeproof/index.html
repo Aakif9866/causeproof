@@ -79,8 +79,13 @@ async function open(id, button) {
     el("p", "", r.task.message || ""));
   if (rep) {
     main.append(el("h3", "", rep.cause === null ? "Inconclusive: no suspect was confirmed" : `Step ${rep.cause} caused the failure`), el("p", "soft", rep.problem), ...rep.verdicts.map(test));
-    if (rep.fix) main.append(el("h3", "", rep.fix.accepted ? "Fix accepted" : "Fix rejected"), el("p", "", rep.fix.rule),
-      el("p", "soft", `Failed task passed ${rep.fix.before} times before and ${rep.fix.after} times after. Result: ${rep.fix.reason}.`));
+    if (rep.fix) {
+      const tried = [...(rep.fix.rejected || [])];
+      if (!rep.fix.accepted && !tried.some(([rule]) => rule === rep.fix.rule)) tried.push([rep.fix.rule, rep.fix.reason]);
+      main.append(el("h3", "", rep.fix.accepted ? "Fix accepted" : "No fix accepted"));
+      if (rep.fix.accepted) main.append(el("p", "", rep.fix.rule));
+      for (const [rule, why] of tried) main.append(el("div", "test", el("b", "bad", `Rejected: ${why}`), el("div", "soft", rule)));
+    }
   } else if (!r.ok) main.append(el("p", "soft", `Not diagnosed yet. Run: causeproof diagnose ${r.id}`));
   main.append(el("h3", "", "Steps"), el("ol", "", ...r.steps.map((s, i) => step(s, i, rep?.cause))));
 }
