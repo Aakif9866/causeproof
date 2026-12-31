@@ -1,0 +1,126 @@
+{"file": "1.json", "truth": 0, "agent_ok": true, "guess": [0, 4], "steps": 6}
+{"file": "10.json", "truth": 5, "agent_ok": true, "guess": [0, 5], "steps": 10}
+{"file": "100.json", "truth": 2, "agent_ok": true, "guess": [2, 5, 8], "steps": 10}
+{"file": "101.json", "truth": 2, "agent_ok": true, "guess": [2, 3, 6], "steps": 8}
+{"file": "102.json", "truth": 1, "agent_ok": true, "guess": [1], "steps": 10}
+{"file": "103.json", "truth": 3, "agent_ok": false, "guess": [1, 0, 3], "steps": 10}
+{"file": "104.json", "truth": 0, "agent_ok": true, "guess": [0, 2, 7], "steps": 10}
+{"file": "105.json", "truth": 6, "agent_ok": false, "guess": [3, 5, 2], "steps": 8}
+{"file": "106.json", "truth": 0, "agent_ok": false, "guess": [1, 0], "steps": 6}
+{"file": "107.json", "truth": 6, "agent_ok": false, "guess": [2, 5, 6], "steps": 8}
+{"file": "108.json", "truth": 8, "agent_ok": true, "guess": [8, 2, 6], "steps": 10}
+{"file": "109.json", "truth": 1, "agent_ok": true, "guess": [1, 9, 3], "steps": 10}
+{"file": "11.json", "truth": 6, "agent_ok": true, "guess": [2, 8, 9], "steps": 10}
+{"file": "110.json", "truth": 5, "agent_ok": true, "guess": [5, 4, 0], "steps": 9}
+{"file": "111.json", "truth": 8, "agent_ok": false, "guess": [5, 6, 8], "steps": 10}
+{"file": "112.json", "truth": 4, "agent_ok": false, "guess": [6, 4, 8], "steps": 10}
+{"file": "113.json", "truth": 7, "agent_ok": true, "guess": [7, 5, 3], "steps": 9}
+{"file": "114.json", "truth": 1, "agent_ok": true, "guess": [3, 1, 5], "steps": 7}
+{"file": "115.json", "truth": 1, "agent_ok": false, "guess": [0, 1], "steps": 7}
+{"file": "116.json", "truth": 7, "agent_ok": true, "guess": [7, 3, 9], "steps": 10}
+{"file": "117.json", "truth": 0, "agent_ok": false, "guess": [1], "steps": 7}
+{"file": "118.json", "truth": 1, "agent_ok": false, "guess": [3, 1, 9], "steps": 10}
+{"file": "119.json", "truth": 0, "agent_ok": true, "guess": [0, 4, 6], "steps": 8}
+{"file": "12.json", "truth": 1, "agent_ok": true, "guess": [1, 0], "steps": 5}
+{"file": "120.json", "truth": 8, "agent_ok": true, "guess": [8, 7, 9], "steps": 10}
+{"file": "121.json", "truth": 1, "agent_ok": false, "guess": [0, 1, 5], "steps": 7}
+{"file": "122.json", "truth": 3, "agent_ok": false, "guess": [7, 8], "steps": 10}
+{"file": "123.json", "truth": 3, "agent_ok": true, "guess": [3, 1, 9], "steps": 10}
+{"file": "124.json", "truth": 8, "agent_ok": true, "guess": [8, 9, 4], "steps": 10}
+{"file": "125.json", "truth": 5, "agent_ok": true, "guess": [5, 3, 8], "steps": 10}
+{"file": "126.json", "truth": 5, "agent_ok": true, "guess": [5, 6, 3], "steps": 8}
+{"file": "13.json", "truth": 4, "agent_ok": false, "guess": [1, 5, 7], "steps": 10}
+{"file": "14.json", "truth": 2, "agent_ok": true, "guess": [1, 5, 7], "steps": 10}
+{"file": "15.json", "truth": 6, "agent_ok": true, "guess": [4], "steps": 10}
+{"file": "16.json", "truth": 1, "agent_ok": true, "guess": [1, 3, 4], "steps": 10}
+{"file": "17.json", "truth": 4, "agent_ok": false, "guess": [0, 3, 0], "steps": 10}
+{"file": "18.json", "truth": 7, "agent_ok": true, "guess": [7], "steps": 10}
+{"file": "19.json", "truth": 0, "agent_ok": true, "guess": [0, 1, 9], "steps": 10}
+{"file": "2.json", "truth": 2, "agent_ok": true, "guess": [2, 3, 4], "steps": 7}
+{"file": "20.json", "truth": 0, "agent_ok": true, "guess": [0, 5, 7], "steps": 10}
+{"file": "21.json", "truth": 0, "agent_ok": false, "guess": [1, 2, 3], "steps": 6}
+{"file": "22.json", "truth": 0, "agent_ok": true, "guess": [0, 1, 5], "steps": 6}
+{"file": "23.json", "truth": 3, "agent_ok": true, "guess": [9, 7, 5], "steps": 10}
+{"file": "24.json", "truth": 0, "agent_ok": true, "guess": [0, 4, 8], "steps": 10}
+{"file": "25.json", "truth": 4, "agent_ok": false, "guess": [1, 2, 4], "steps": 10}
+{"file": "26.json", "truth": 3, "agent_ok": true, "guess": [3, 4, 7], "steps": 9}
+{"file": "27.json", "truth": 1, "agent_ok": false, "guess": [0, 1, 3], "steps": 10}
+{"file": "28.json", "truth": 8, "agent_ok": false, "guess": [9, 0, 8], "steps": 10}
+{"file": "29.json", "truth": 3, "agent_ok": false, "guess": [6, 3, 7], "steps": 10}
+{"file": "3.json", "truth": 4, "agent_ok": false, "guess": [2, 4, 6], "steps": 8}
+{"file": "30.json", "truth": 3, "agent_ok": false, "guess": [2, 4, 3], "steps": 7}
+{"file": "31.json", "truth": 3, "agent_ok": false, "guess": [2, 3, 4], "steps": 10}
+{"file": "32.json", "truth": 1, "agent_ok": false, "guess": [9, 5, 6], "steps": 10}
+{"file": "33.json", "truth": 8, "agent_ok": false, "guess": [5, 6, 8], "steps": 10}
+{"file": "34.json", "truth": 4, "agent_ok": false, "guess": [0, 4, 6], "steps": 8}
+{"file": "35.json", "truth": 8, "agent_ok": true, "guess": [0, 1, 2], "steps": 10}
+{"file": "36.json", "truth": 2, "agent_ok": true, "guess": [2, 0, 1], "steps": 9}
+{"file": "37.json", "truth": 1, "agent_ok": true, "guess": [1, 2], "steps": 6}
+{"file": "38.json", "truth": 2, "agent_ok": true, "guess": [2, 3], "steps": 6}
+{"file": "39.json", "truth": 1, "agent_ok": false, "guess": [0, 4, 5], "steps": 10}
+{"file": "4.json", "truth": 2, "agent_ok": true, "guess": [2, 3, 4], "steps": 8}
+{"file": "40.json", "truth": 3, "agent_ok": false, "guess": [1, 3, 5], "steps": 9}
+{"file": "41.json", "truth": 1, "agent_ok": true, "guess": [1], "steps": 6}
+{"file": "42.json", "truth": 1, "agent_ok": true, "guess": [1, 0], "steps": 6}
+{"file": "43.json", "truth": 0, "agent_ok": true, "guess": [0, 3, 5], "steps": 9}
+{"file": "44.json", "truth": 1, "agent_ok": false, "guess": [9, 2, 6], "steps": 10}
+{"file": "45.json", "truth": 1, "agent_ok": true, "guess": [1, 0, 3], "steps": 5}
+{"file": "46.json", "truth": 1, "agent_ok": true, "guess": [1, 2, 4], "steps": 7}
+{"file": "47.json", "truth": 1, "agent_ok": true, "guess": [1, 0, 2], "steps": 6}
+{"file": "48.json", "truth": 6, "agent_ok": false, "guess": [5, 3, 6], "steps": 10}
+{"file": "49.json", "truth": 2, "agent_ok": false, "guess": [4, 8, 9], "steps": 10}
+{"file": "5.json", "truth": 3, "agent_ok": false, "guess": [1, 3, 4], "steps": 9}
+{"file": "50.json", "truth": 3, "agent_ok": false, "guess": [9, 7, 5], "steps": 10}
+{"file": "51.json", "truth": 0, "agent_ok": false, "guess": [2, 3, 4], "steps": 6}
+{"file": "52.json", "truth": 0, "agent_ok": true, "guess": [0], "steps": 10}
+{"file": "53.json", "truth": 1, "agent_ok": true, "guess": [1, 3], "steps": 5}
+{"file": "54.json", "truth": 5, "agent_ok": true, "guess": [5, 6, 1], "steps": 10}
+{"file": "55.json", "truth": 5, "agent_ok": true, "guess": [0, 4, 6], "steps": 10}
+{"file": "56.json", "truth": 5, "agent_ok": false, "guess": [4, 5, 7], "steps": 10}
+{"file": "57.json", "truth": 0, "agent_ok": true, "guess": [0, 2], "steps": 5}
+{"file": "58.json", "truth": 1, "agent_ok": true, "guess": [1, 3], "steps": 6}
+{"file": "59.json", "truth": 1, "agent_ok": false, "guess": [6, 8, 0], "steps": 10}
+{"file": "6.json", "truth": 1, "agent_ok": false, "guess": [0, 2, 5], "steps": 8}
+{"file": "60.json", "truth": 3, "agent_ok": false, "guess": [5, 3, 7], "steps": 10}
+{"file": "61.json", "truth": 5, "agent_ok": true, "guess": [2, 4, 5], "steps": 10}
+{"file": "62.json", "truth": 2, "agent_ok": true, "guess": [2, 3], "steps": 7}
+{"file": "63.json", "truth": 5, "agent_ok": true, "guess": [5, 1, 2], "steps": 10}
+{"file": "64.json", "truth": 1, "agent_ok": false, "guess": [2, 3, 6], "steps": 10}
+{"file": "65.json", "truth": 1, "agent_ok": false, "guess": [2, 3, 5], "steps": 6}
+{"file": "66.json", "truth": 1, "agent_ok": true, "guess": [1], "steps": 6}
+{"file": "67.json", "truth": 4, "agent_ok": false, "guess": [1, 4, 7], "steps": 10}
+{"file": "68.json", "truth": 3, "agent_ok": true, "guess": [1, 3, 0], "steps": 7}
+{"file": "69.json", "truth": 1, "agent_ok": true, "guess": [7], "steps": 10}
+{"file": "7.json", "truth": 5, "agent_ok": true, "guess": [1, 4, 5], "steps": 10}
+{"file": "70.json", "truth": 0, "agent_ok": true, "guess": [0], "steps": 6}
+{"file": "71.json", "truth": 1, "agent_ok": false, "guess": [4, 3, 5], "steps": 10}
+{"file": "72.json", "truth": 8, "agent_ok": true, "guess": [8, 0], "steps": 10}
+{"file": "73.json", "truth": 1, "agent_ok": true, "guess": [1, 2, 3], "steps": 7}
+{"file": "74.json", "truth": 4, "agent_ok": false, "guess": [7, 8, 6], "steps": 10}
+{"file": "75.json", "truth": 1, "agent_ok": true, "guess": [1, 2, 5], "steps": 7}
+{"file": "76.json", "truth": 5, "agent_ok": false, "guess": [6, 9, 0], "steps": 10}
+{"file": "77.json", "truth": 0, "agent_ok": false, "guess": [6], "steps": 10}
+{"file": "78.json", "truth": 9, "agent_ok": false, "guess": [7, 9, 1], "steps": 10}
+{"file": "79.json", "truth": 1, "agent_ok": false, "guess": [3, 5, 6], "steps": 10}
+{"file": "8.json", "truth": 4, "agent_ok": true, "guess": [4, 2, 6], "steps": 10}
+{"file": "80.json", "truth": 0, "agent_ok": true, "guess": [0, 2, 6], "steps": 8}
+{"file": "81.json", "truth": 5, "agent_ok": true, "guess": [5, 6, 7], "steps": 9}
+{"file": "82.json", "truth": 4, "agent_ok": true, "guess": [0, 1, 2], "steps": 7}
+{"file": "83.json", "truth": 8, "agent_ok": false, "guess": [0, 1, 8], "steps": 10}
+{"file": "84.json", "truth": 7, "agent_ok": false, "guess": [5, 7, 8], "steps": 9}
+{"file": "85.json", "truth": 6, "agent_ok": false, "guess": [3, 6, 1], "steps": 9}
+{"file": "86.json", "truth": 0, "agent_ok": false, "guess": [2, 4, 0], "steps": 7}
+{"file": "87.json", "truth": 1, "agent_ok": true, "guess": [1, 2, 6], "steps": 9}
+{"file": "88.json", "truth": 0, "agent_ok": true, "guess": [0, 8, 4], "steps": 10}
+{"file": "89.json", "truth": 8, "agent_ok": false, "guess": [0, 3, 8], "steps": 10}
+{"file": "9.json", "truth": 1, "agent_ok": true, "guess": [1, 2], "steps": 5}
+{"file": "90.json", "truth": 5, "agent_ok": false, "guess": [1, 2, 3], "steps": 10}
+{"file": "91.json", "truth": 8, "agent_ok": false, "guess": [6, 8, 0], "steps": 10}
+{"file": "92.json", "truth": 0, "agent_ok": true, "guess": [0, 5, 9], "steps": 10}
+{"file": "93.json", "truth": 4, "agent_ok": false, "guess": [1, 2, 4], "steps": 6}
+{"file": "94.json", "truth": 8, "agent_ok": true, "guess": [8, 5, 4], "steps": 10}
+{"file": "95.json", "truth": 5, "agent_ok": true, "guess": [5, 9, 0], "steps": 10}
+{"file": "96.json", "truth": 1, "agent_ok": true, "guess": [1, 7, 9], "steps": 10}
+{"file": "97.json", "truth": 2, "agent_ok": true, "guess": [2, 7, 9], "steps": 10}
+{"file": "98.json", "truth": 1, "agent_ok": true, "guess": [1, 0, 3], "steps": 7}
+{"file": "99.json", "truth": 2, "agent_ok": false, "guess": [1, 2, 4], "steps": 7}
