@@ -4,14 +4,14 @@ import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from causeproof.llm import DeepSeek
+from causeproof.llm import Model
 from causeproof.record import Store, execute
 from examples.support_agent.agent import check, make_agent, sandbox
 from examples.support_agent.tasks import TASKS
 
 
 def main(trials: int = 3):
-    llm, store, passed = DeepSeek("dev"), Store(), defaultdict(list)
+    llm, store, passed = Model("dev"), Store(), defaultdict(list)
     before = llm.ledger.total()
 
     def one(task):

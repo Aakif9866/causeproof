@@ -9,6 +9,6 @@ def test_viewer(tmp_path, monkeypatch):
     run = Store().save(Run(task={"name": "t"}, ok=False))
     web = TestClient(app)
     assert "causeproof" in web.get("/").text
-    assert web.get("/api/runs").json()[0]["id"] == run.id
-    assert web.get(f"/api/runs/{run.id}").json()["task"] == {"name": "t"}
-    assert web.get("/api/runs/nope").status_code == 404
+    assert web.get("/api/runs.json").json()[0]["id"] == run.id
+    assert web.get(f"/api/runs/{run.id}.json").json()["task"] == {"name": "t"}
+    assert web.get("/api/runs/nope.json").status_code == 404

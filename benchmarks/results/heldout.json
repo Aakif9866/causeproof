@@ -1,0 +1,26 @@
+{
+ "rule": "Before issuing any refund, also search the policy documents for limits on the refund amount, and follow them.",
+ "trials": 4,
+ "passes": {
+  "h_sofa": 1,
+  "h_laptop": 3,
+  "h_gold_watch": 4,
+  "h_fridge_dented": 4,
+  "h_mirror_old": 4,
+  "h_just_over": 4,
+  "h_just_under": 4,
+  "h_sale_smashed": 3,
+  "h_sale_gold": 4,
+  "h_sale_credit": 4,
+  "h_late_express": 4,
+  "h_late_expensive": 4,
+  "h_faulty_month": 4,
+  "h_faulty_expensive": 4,
+  "h_faulty_recent": 4,
+  "h_cancel_expensive": 4,
+  "h_shipped_refund": 4,
+  "h_gold_61": 2,
+  "h_day_31": 4,
+  "h_old_expensive": 4
+ }
+}

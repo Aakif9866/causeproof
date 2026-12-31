@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from benchmarks.faults import OUT as FAULTS
 from benchmarks.natural import AGENT, placebo
-from causeproof.llm import DeepSeek
+from causeproof.llm import Model
 from causeproof.record import run_from_dict
 from causeproof.replay import replay
 from causeproof.verify import verify
@@ -23,7 +23,7 @@ OUT = FAULTS.with_name("glitch.jsonl")
 
 
 def one(case: dict) -> dict:
-    llm, run = DeepSeek("glitch"), run_from_dict(case["failed_run"])
+    llm, run = Model("glitch"), run_from_dict(case["failed_run"])
     s = placebo(run)
     retry = replay(AGENT, run, 0, llm, sandbox, check, s.correction(run))
     v = verify(AGENT, run, s, llm, sandbox, check)
@@ -39,7 +39,7 @@ def main():
     OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
     for r in rows:
         print(r)
-    print(f"total spent ${DeepSeek('glitch').ledger.total():.4f}")
+    print(f"total spent ${Model('glitch').ledger.total():.4f}")
 
 
 if __name__ == "__main__":

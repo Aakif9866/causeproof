@@ -5,7 +5,7 @@ Nine short steps, in order. Read the file, do the exercise, then answer the ques
 ## 1. What an agent is
 **Read:** `make_agent` in `examples/support_agent/agent.py`.
 An agent is a loop: send messages to a model, run the tools it asks for, add the results, repeat until it answers.
-**Try:** `uv run causeproof run refund_late`, then find each step in the viewer.
+**Try:** in this repo, `uv run causeproof run refund_late`, then find each step in the viewer.
 - Why does the model return tool calls as data and not run them itself?
 - What happens here if the model invents a tool or sends bad arguments?
 
@@ -52,6 +52,7 @@ Fisher's exact test asks: if the correction did nothing, how often would a gap t
 ## 8. Fixes and regression tests
 **Read:** `src/causeproof/fix.py`.
 - Two proposed rules fixed the failing task and were still rejected. Why was that right?
+- A hand-written rule passed the gate, then two unseen tasks got slightly worse. What does that tell you?
 - What size of damage could three trials per task miss?
 
 ## 9. Cost control

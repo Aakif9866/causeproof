@@ -3,16 +3,20 @@ name = "causeproof"
 version = "0.1.0"
 description = "Find out why an AI agent failed, and prove it with controlled replays."
 readme = "README.md"
-requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
 dependencies = [
-    "fastapi>=0.170.9",
-    "fastembed>=0.10.1",
-    "numpy>=2.6.0",
-    "openai>=3.77.0",
-    "pydantic>=2.14.4",
-    "python-dotenv>=1.2.5",
-    "uvicorn>=0.58.0",
+    "fastapi>=0.115.6",
+    "openai>=1.60",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "uvicorn>=0.27",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Aakif9866/causeproof"
+Demo = "https://aakif9866.github.io/causeproof/"
 
 [project.scripts]
 causeproof = "causeproof.cli:main"
@@ -30,8 +34,13 @@ testpaths = ["tests"]
 
 [dependency-groups]
 dev = [
+    "fastembed>=0.5",
     "httpx>=0.29.0",
+    "numpy>=1.26",
     "pytest>=9.2.0",
     "pytest-xdist>=3.9.0",
     "ruff>=0.17.8",
 ]
+
+[tool.ruff]
+target-version = "py310"

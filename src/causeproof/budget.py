@@ -3,7 +3,7 @@
 import sqlite3
 import threading
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 # USD per 1M tokens, off-peak: (cached input, uncached input, output).
@@ -17,14 +17,15 @@ class BudgetExceeded(RuntimeError):
 
 def is_peak(now: datetime) -> bool:
     """Peak rates are double. Chinese holidays are ignored, so cost is never under-counted."""
-    now = now.astimezone(UTC)
+    now = now.astimezone(timezone.utc)
     return now.weekday() < 5 and (1 <= now.hour < 4 or 6 <= now.hour < 10)
 
 
 def cost(model: str, cached: int, uncached: int, output: int, now: datetime | None = None) -> float:
     hit, miss, out = PRICES[model]  # unknown model: fail loudly rather than spend untracked
     usd = (cached * hit + uncached * miss + output * out) / 1e6
-    return usd * (2 if is_peak(now or datetime.now(UTC)) else 1)
+    peak = model.startswith("deepseek") and is_peak(now or datetime.now(timezone.utc))
+    return usd * (2 if peak else 1)
 
 
 class Ledger:
@@ -56,7 +57,7 @@ class Ledger:
                 (time.time(), model, purpose, usd, usd, self.limit),
             )
             if cur.rowcount != 1:
-                raise BudgetExceeded(f"this call could pass the ${self.limit:.2f} limit")
+                raise BudgetExceeded(f"this call could pass the ${self.limit:.2f} limit; raise it with CAUSEPROOF_LIMIT_USD")
             return cur.lastrowid
 
     def settle(self, row: int, model: str, cached: int, uncached: int, output: int) -> float:
