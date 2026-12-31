@@ -7,7 +7,7 @@ from .record import ReplayError, Run, execute
 
 
 def replay(agent, run: Run, step: int, complete, sandbox: Callable[[dict], Any] | None = None, check=None,
-           correction: Any = None) -> Run:
+           correction: dict | None = None) -> Run:
     """Serve steps 0..step from the recording, then go live.
 
     With no correction the original step is kept: this is the control group.
@@ -21,3 +21,10 @@ def replay(agent, run: Run, step: int, complete, sandbox: Callable[[dict], Any] 
         raise ReplayError("the agent stopped before reaching the chosen step")
     new.meta = {"parent": run.id, "step": step, "corrected": correction is not None}
     return new
+
+
+def recheck(agent, run: Run, sandbox) -> list[int]:
+    """Read steps whose recorded result the sandbox does not reproduce. Makes no model calls."""
+    changed: list[int] = []
+    execute(agent, run.task, None, sandbox(run.task), served=run.steps, replaying=True, changed=changed)
+    return changed
